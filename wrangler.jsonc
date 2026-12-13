@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "triskele-swirl-dish",
+  "compatibility_date": "2026-12-01",
+  // Static site, no Worker script: Cloudflare serves public/ directly.
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}
