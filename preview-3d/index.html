@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swirl dish 3D preview</title>
+<meta name="claude:search" content="Interactive 3D model of a slab-built triskele swirl dish: one clay disc with three curved slits overlapped like darts into a pinwheel bowl with spiral rims, shown in a glossy blue glaze breaking brown on the edges. Drag to rotate, zoom, and adjust overlap, slit curl and lobe count to see how the form changes.">
+<style>
+  :root{color-scheme:light dark;--bg:light-dark(#eceae6,#1b1d1f);--ink:light-dark(#22262a,#e8e6e2);--muted:light-dark(#62686e,#a3a8ad);--panel:light-dark(#ffffffd9,#26292cd9);--acc:#2f5d6e}
+  :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 "Work Sans",system-ui,sans-serif;overflow:hidden}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .hud{position:fixed;left:16px;top:16px;max-width:300px;background:var(--panel);backdrop-filter:blur(8px);border-radius:12px;padding:14px 16px}
+  h1{font-size:20px;line-height:1.15;margin:0 0 4px}
+  .hud p{margin:0 0 10px;color:var(--muted);font-size:13px}
+  label{display:flex;justify-content:space-between;font-size:13px;margin-top:8px}
+  input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+  .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  button{font:600 13px system-ui,sans-serif;border:0;border-radius:8px;padding:9px 12px;min-height:40px;background:var(--acc);color:#fff;cursor:pointer}
+  button.alt{background:light-dark(#dcd8d1,#3a3e42);color:var(--ink)}
+  button:focus-visible,input:focus-visible{outline:2px solid #c87a3c;outline-offset:2px}
+  .hint{position:fixed;right:16px;bottom:14px;font-size:12px;color:var(--muted)}
+  #load{position:fixed;inset:0;display:grid;place-items:center;color:var(--muted)}
+  @media(max-width:600px){.hud{left:8px;right:8px;top:8px;max-width:none;padding:10px 12px}.hud p{display:none}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="load">Loading 3D model…</div>
+<canvas id="c"></canvas>
+<div class="hud">
+  <h1>Swirl dish, fired</h1>
+  <p>Built from the same template geometry: petals lapped onto the base and onto each other, cut edges lifted into rims, 12% shrink.</p>
+  <label for="dia"><span>Disc diameter (wet)</span><b id="dia_o">8″</b></label>
+  <input id="dia" type="range" min="6" max="16" step="0.25" value="8">
+  <label for="ov"><span>Overlap per dart</span><b id="ov_o">12°</b></label>
+  <input id="ov" type="range" min="4" max="24" step="1" value="12">
+  <label for="sw"><span>Slit sweep</span><b id="sw_o">160°</b></label>
+  <input id="sw" type="range" min="80" max="220" step="5" value="160">
+  <label for="hub"><span>Centre base radius</span><b id="hub_o">1.5″</b></label>
+  <input id="hub" type="range" min="0.5" max="2.5" step="0.05" value="1.5">
+  <label for="n"><span>Lobes</span><b id="n_o">3</b></label>
+  <input id="n" type="range" min="2" max="6" step="1" value="3">
+  <div class="row">
+    <button id="top">Top view</button>
+    <button id="side" class="alt">Side view</button>
+    <button id="spin" class="alt">Spin: on</button>
+  </div>
+</div>
+<div class="hint">Drag to rotate · scroll or pinch to zoom</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+{
+const $ = id => document.getElementById(id);
+const canvas = $("c");
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme!=="light" || document.documentElement.dataset.theme==="dark";
+scene.background = new THREE.Color(dark ? 0x1b1d1f : 0xeceae6);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+camera.position.set(0, 13, 9);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.target.set(0, 0.6, 0);
+controls.minDistance = 6; controls.maxDistance = 40;
+controls.maxPolarAngle = Math.PI*0.49;
+
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(-6, 12, 5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:40});
+key.shadow.bias = -0.0006; key.shadow.radius = 6;
+scene.add(key);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8178, 0.35));
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60,60), new THREE.ShadowMaterial({opacity: dark?0.45:0.18}));
+ground.rotation.x = -Math.PI/2; ground.receiveShadow = true;
+scene.add(ground);
+
+// ---------- geometry (inches, fired) ----------
+let R=4; const P=1.25; let HUB=1.5; const T=0.25, SHRINK=0.88;
+const BLUE_D=new THREE.Color("#173a4a"), BLUE=new THREE.Color("#2b5a6e"), BLUE_L=new THREE.Color("#4f7f8f"), BROWN=new THREE.Color("#4a2412"), CLAY=new THREE.Color("#a77452");
+
+function noise(x,y){ return Math.sin(x*3.1+Math.sin(y*2.3))*0.5+Math.sin(y*4.7+x*1.3)*0.3+Math.sin((x+y)*9.0)*0.2; }
+
+function baseCol(x,y,r){ const c=BLUE.clone().lerp(BLUE_L, 0.25+0.25*noise(x,y)); return c.lerp(BLUE_D, Math.max(0,0.55-0.5*(r/R))); }
+function build(p){
+  const n=p.n, O=p.ov*Math.PI/180, SW=p.sw*Math.PI/180, D=2*Math.PI/n;
+  const sOf = r => Math.max(0,(r-HUB)/(R-HUB));
+  const sig = (k,r) => k*D - Math.PI/2 + SW*(1-Math.pow(sOf(r),1/P));
+  const K = r => 2*Math.PI/(2*Math.PI - n*O*sOf(r));
+  // radial profile: horizontal radius rho(r) and height z(r) from the angular deficit
+  const N=400, rhoT=new Float32Array(N+1), zT=new Float32Array(N+1);
+  for(let i=0;i<=N;i++){ const r=R*i/N; rhoT[i]=r*(1 - n*O*sOf(r)/(2*Math.PI)); }
+  zT[0]=0;
+  for(let i=1;i<=N;i++){ const dr=R/N, dp=rhoT[i]-rhoT[i-1]; zT[i]=zT[i-1]+Math.sqrt(Math.max(0,dr*dr-dp*dp))*0.55*Math.min(1,0.35+i/N); }
+  const look=(tab,r)=>{const f=Math.min(N,Math.max(0,r/R*N)),i=Math.floor(f),u=f-i;return i>=N?tab[N]:tab[i]*(1-u)+tab[i+1]*u;};
+
+  // top surface point + glaze color for material coords (r, v in [0,1] across sector k)
+  function point(k,r,v){
+    const s=sOf(r), sg=sig(k,r), th=sg + v*D*K(r);
+    const lipF=Math.max(0,1-(R-r)/0.35);
+    // seams pull the perimeter in between them: rounded-triangle outline
+    const ph=(th - (k*D - Math.PI/2))/D*Math.PI*n/ n;
+    const tri=1 - 0.12*Math.pow(s,2)*Math.pow(Math.sin(((th+Math.PI/2)*n/2)%Math.PI),2);
+    const rho=look(rhoT,r)*tri; let z=look(zT,r);
+    const wov=O*s/D;                                  // fraction of sector that is flap
+    const fl=Math.min(1,Math.max(0,(v-(1-wov))/(0.25*wov+1e-4)));
+    z += T*fl*fl*(3-2*fl);                            // flap sits one slab thick higher
+    const d=(1-v)*D*r;                                // distance to the cut edge
+    const rimH=0.5*Math.pow(s,0.45)*(1-0.7*lipF);
+    const q=Math.max(0,1-d/0.5); z += rimH*q*q;       // cut edge lifted into a rim
+    z += 0.1*lipF*lipF; // slight outer lip
+    const x=rho*Math.cos(th), y=rho*Math.sin(th);
+    // glaze: thin and brown on edges, pooled dark-blue on the floor
+    const edge=Math.max(Math.exp(-d/0.045)*Math.min(1,s*3), Math.exp(-(R-r)/0.05));
+    const c=baseCol(x,y,r);
+    c.lerp(BROWN, Math.min(0.85, edge*0.9 + q*q*q*0.18));
+    return {pos:new THREE.Vector3(x*SHRINK, z*SHRINK, -y*SHRINK), col:c};
+  }
+
+  const group=new THREE.Group();
+  const glaze=new THREE.MeshPhysicalMaterial({vertexColors:true, roughness:0.12, clearcoat:1, clearcoatRoughness:0.05, metalness:0, envMapIntensity:0.55, side:THREE.DoubleSide});
+  const clayM=new THREE.MeshPhysicalMaterial({color:new THREE.Color('#244b5c'), roughness:0.2, clearcoat:0.8, envMapIntensity:0.5, side:THREE.DoubleSide});
+
+  function gridMesh(pts, cols, nu, nv, flip, mat){
+    const pos=[], col=[], idx=[];
+    for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){ const a=pts[i][j]; pos.push(a.x,a.y,a.z); const c=cols?cols[i][j]:CLAY; col.push(c.r,c.g,c.b); }
+    for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
+      const a=i*(nv+1)+j,b=a+nv+1,c2=b+1,d2=a+1;
+      if(flip) idx.push(a,d2,b, d2,c2,b); else idx.push(a,b,d2, d2,b,c2);
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+    g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
+    g.setIndex(idx); g.computeVertexNormals();
+    const m=new THREE.Mesh(g,mat); m.castShadow=true; m.receiveShadow=true; group.add(m);
+  }
+
+  const NR=96, NV=110, down=new THREE.Vector3(0,-T*SHRINK,0);
+  for(let k=0;k<n;k++){
+    const top=[], tc=[], bot=[];
+    for(let i=0;i<=NR;i++){ const r=Math.max(0.001,R*i/NR); top[i]=[];tc[i]=[];bot[i]=[];
+      for(let j=0;j<=NV;j++){ const pt=point(k,r,j/NV); top[i][j]=pt.pos; tc[i][j]=pt.col; bot[i][j]=pt.pos.clone().add(down); } }
+    gridMesh(top,tc,NR,NV,false,glaze);
+    gridMesh(bot,null,NR,NV,true,clayM);
+    // edge walls: cut edge (j=NV), outer rim (i=NR)
+    const wallJ=[top.map(r=>r[NV]), bot.map(r=>r[NV])], wcJ=[tc.map(r=>r[NV].clone().lerp(BROWN,0.35)), tc.map(r=>r[NV].clone().lerp(BLUE_D,0.7))];
+    gridMesh(wallJ, wcJ, 1, NR, false, glaze);
+    const wallI=[top[NR], bot[NR]], wcI=[tc[NR], tc[NR].map(c=>c.clone().lerp(BLUE_D,0.8))];
+    gridMesh(wallI, wcI, 1, NV, true, glaze);
+  }
+  // sit it on the ground
+  const box=new THREE.Box3().setFromObject(group);
+  group.position.y = -box.min.y;
+  return group;
+}
+
+let dish=null;
+function rebuild(){
+  const p={ov:+$("ov").value, sw:+$("sw").value, n:+$("n").value}; HUB=+$("hub").value; R=+$("dia").value/2; $("dia_o").textContent=(2*R)+"″"; $("hub_o").textContent=HUB+"″";
+  $("ov_o").textContent=p.ov+"°"; $("sw_o").textContent=p.sw+"°"; $("n_o").textContent=p.n;
+  if(dish){ scene.remove(dish); dish.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); }
+  dish=build(p); scene.add(dish);
+}
+["ov","sw","n","hub","dia"].forEach(id=>$(id).addEventListener("input",rebuild));
+rebuild();
+
+let spin=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+$("spin").textContent="Spin: "+(spin?"on":"off");
+$("spin").onclick=()=>{spin=!spin;$("spin").textContent="Spin: "+(spin?"on":"off");};
+$("top").onclick=()=>{camera.position.set(0,15.5,4.2);controls.target.set(0,0.4,0);};
+$("side").onclick=()=>{camera.position.set(0,3.4,14);controls.target.set(0,0.8,0);};
+
+function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; if(w>900) camera.setViewOffset(w,h,-150,0,w,h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+const ro=new ResizeObserver(resize); ro.observe(document.body); resize();
+$("load").remove();
+renderer.setAnimationLoop(()=>{ if(spin&&dish) dish.rotation.y+=0.0025; controls.update(); renderer.render(scene,camera); });
+window.__ready=true;
+}
+</script>
+</body>
+</html>

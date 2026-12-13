@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triskele swirl dish template</title>
+<meta name="claude:search" content="An adjustable full-scale cutting template for a slab-built triskele swirl dish: one clay disc with three curved slits that overlap like darts into a pinwheel bowl. Sliders set disc size, lobe count, overlap and curl, with estimated fired size. Includes step-by-step hand-building instructions.">
+<style>
+  :root{
+    --bg:#f4f1ec; --ink:#2a2622; --muted:#6f675e; --line:#d9d2c7;
+    --accent:#2f5d6e; --rust:#8a4b2a; --card:#fffdf9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+  header{padding:28px 32px 8px}
+  h1{font-size:28px;margin:0 0 4px;letter-spacing:.2px}
+  header p{margin:0;color:var(--muted);max-width:70ch}
+  main{display:grid;grid-template-columns:320px 1fr;gap:24px;padding:16px 32px 40px}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+  label{display:block;font:600 12px/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 4px}
+  label:first-child{margin-top:0}
+  .row{display:flex;gap:10px;align-items:center}
+  input[type=range]{flex:1;accent-color:var(--accent)}
+  output{font:600 14px system-ui,sans-serif;min-width:58px;text-align:right}
+  select{font:14px system-ui,sans-serif;padding:4px 6px}
+  .check{display:flex;gap:8px;align-items:center;font:14px system-ui,sans-serif;margin-top:14px}
+  .stats{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;font:14px system-ui,sans-serif}
+  .stats div{display:flex;justify-content:space-between;padding:3px 0}
+  .stats b{font-weight:600}
+  .btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  button{font:600 14px system-ui,sans-serif;border:0;border-radius:7px;padding:9px 14px;cursor:pointer;background:var(--accent);color:#fff}
+  button.alt{background:#e7e1d7;color:var(--ink)}
+  .note{font:13px system-ui,sans-serif;color:var(--muted);margin-top:10px}
+  #preview svg{width:100%;height:auto;max-height:78vh;display:block}
+  .how{grid-column:1/-1}
+  .how h2{font-size:20px;margin:0 0 8px}
+  .how ol{padding-left:22px;max-width:78ch}
+  .how li{margin:6px 0}
+  .how p{max-width:78ch}
+  #tiles{display:none}
+  @media print{
+    @page{size:letter;margin:0.25in}
+    body{background:#fff}
+    header,main{display:none}
+    #tiles{display:block}
+    .tile{page-break-after:always;break-after:page;width:8in;height:10.5in;overflow:hidden}
+    .tile:last-child{page-break-after:auto;break-after:auto}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Triskele swirl dish</h1>
+  <p>One slab disc cut into a round base and three spiral petals. Each petal laps onto the base and onto its neighbour, which pulls the form into a shallow bowl, and the cut edges become the spiral rims. Adjust, then print at 100% scale.</p>
+</header>
+
+<main>
+  <section class="panel" id="controls">
+    <label for="dia_n">Outer circle diameter (wet slab)</label>
+    <div class="row"><input id="dia" type="range" min="4" max="20" step="0.05" value="8" aria-label="Outer circle diameter"><input id="dia_n" type="number" min="4" max="20" step="0.05" value="8" style="width:76px;font:600 16px system-ui,sans-serif;padding:4px 6px"><span style="font:14px system-ui,sans-serif">in</span></div>
+
+    <label>Number of lobes</label>
+    <div class="row"><input id="n" type="range" min="2" max="6" step="1" value="3"><output id="n_o"></output></div>
+
+    <label>Overlap per dart</label>
+    <div class="row"><input id="ov" type="range" min="4" max="24" step="1" value="12"><output id="ov_o"></output></div>
+
+    <label>Slit sweep (how far it curls)</label>
+    <div class="row"><input id="sw" type="range" min="80" max="220" step="5" value="160"><output id="sw_o"></output></div>
+
+    <label>Centre base radius</label>
+    <div class="row"><input id="hub" type="range" min="0.75" max="2.5" step="0.05" value="1.5"><output id="hub_o"></output></div>
+
+    <label>Red dot on outer circle</label>
+    <div class="row"><input id="dout" type="range" min="-90" max="90" step="1" value="0"><output id="dout_o"></output></div>
+    <div class="note" style="margin-top:0">0° = where the cut starts. Slide to move all three around the rim.</div>
+
+    <label>Matching dot on centre circle</label>
+    <div class="row"><input id="din" type="range" min="0" max="359" step="1" value="180"><output id="din_o"></output></div>
+    <div class="note" style="margin-top:0">Measured from the swirl's own cut end. 0° = at its own cut end, 180° = halfway between the other two.</div>
+
+    <label>Clay shrinkage</label>
+    <div class="row"><input id="sh" type="range" min="6" max="16" step="0.5" value="12"><output id="sh_o"></output></div>
+
+    <label>Units shown</label>
+    <select id="units"><option value="in">inches</option><option value="cm">centimetres</option></select>
+
+    <label>Paper</label>
+    <select id="paper"><option value="letter">US Letter</option><option value="a4">A4</option></select>
+
+    <div class="check"><input type="checkbox" id="mirror"><label for="mirror" style="margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)">Mirror (swirl the other way)</label></div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="btns">
+      <button id="print">Print full-size</button>
+      <button class="alt" id="dl">Copy SVG</button>
+    </div>
+    <div class="note" id="tilenote"></div>
+  </section>
+
+  <section class="panel" id="preview"></section>
+
+  <section class="panel how">
+    <h2>How it's built</h2>
+    <p>The form is one disc cut into a round base and three spiral petals. Each rim starts at a corner of the rounded-triangle outline and spirals into the centre, which is exactly what you get when a curved slit is overlapped like a dart: the cut edge of the top flap stands up as a wall on the floor of the lobe underneath. The three overlaps eat about 10% of the circumference, which is what cups the disc and pulls the round outline into a soft triangle.</p>
+    <ol>
+      <li>Roll a slab about 1/4" (6 mm) thick and compress both sides with a rubber rib. Let it stiffen to soft leather-hard so it bends without slumping.</li>
+      <li>Lay the template on and cut every solid line: the outer circle, the centre circle, and the three slits. The slits run into the centre circle, so you end up with one round base and three spiral petals.</li>
+      <li>Trace each dashed line through the paper with a needle tool or a ballpoint so it leaves a light groove. The shaded strip between slit and dashed line is the landing zone.</li>
+      <li>Each seam has a hatched band (the flap) and a blue zone marked “flap 1 lands here” (where it goes). Score and slip the top of the blue zone and the underside of the hatched band.</li>
+      <li>Set the base in your form. Score and slip its blue outer ring and the hatched inner edge of each petal, then lap each petal's inner edge onto the ring so it sits on the dashed circle. Each red letter on the outer circle attaches at the same letter on the centre circle (A to A, B to B, C to C). Each centre letter sits halfway between the other two swirls' cut ends. Line those up first.</li>
+      <li>Starting near the centre, lift flap 1 and slide it across the slit, over its blue zone, until its cut edge sits on dashed line 1. Repeat for 2 and 3. Work outward. The disc will cup as you go; let it settle into a shallow bowl, a foam-lined form or a sling.</li>
+      <li>Flip or tip it and compress each seam from the underside with a rib, then blend the underside smooth. The underside seam is what holds; the top edge is decoration.</li>
+      <li>Lift each cut edge slightly into a lip, then round and compress it with a chamois or strip of plastic. A thin coil worked into the edge gives you the plump rim in the photo if your slab is thin.</li>
+      <li>Compress the ring joint around the base from the underside, since that's where the three seams meet and where cracks start. Dry slowly under plastic for a couple of days so the overlaps and the floor dry together.</li>
+    </ol>
+    <p>On glaze: the blue that breaks brown on every edge reads like a rutile blue over a toasty, iron-bearing stoneware. The rims show brown because glaze thins on sharp edges, so the more you round and compress those spiral walls, the more that break shows.</p>
+  </section>
+</main>
+
+<div id="tiles"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ids = ["dia","n","ov","sw","hub","sh","dout","din"];
+const P = 1.25;             // spiral easing exponent
+const NS = "http://www.w3.org/2000/svg";
+
+function params(){
+  return {
+    R: +$("dia").value/2, n: +$("n").value, ov: +$("ov").value*Math.PI/180,
+    sw: +$("sw").value*Math.PI/180, hub: +$("hub").value, sh: +$("sh").value/100, dout: +$("dout").value*Math.PI/180, din: +$("din").value*Math.PI/180,
+    mirror: $("mirror").checked, units: $("units").value, paper: $("paper").value
+  };
+}
+const fmt = (inches, u) => u==="cm" ? (inches*2.54).toFixed(1)+" cm" : (Math.round(inches*100)/100)+"″";
+
+function slitPts(p,k,offset){
+  const dir = p.mirror ? -1 : 1, a0 = k*2*Math.PI/p.n - Math.PI/2, pts=[];
+  for(let i=0;i<=120;i++){
+    const t=i/120, r = p.hub + (p.R-p.hub)*Math.pow(1-t,P);
+    const s = (r-p.hub)/(p.R-p.hub);                // 1 at rim, 0 at hub
+    const a = a0 + dir*(p.sw*t + (+offset)*p.ov*s);
+    pts.push([r*Math.cos(a), r*Math.sin(a)]);
+  }
+  return pts;
+}
+const d = pts => pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(4)+" "+q[1].toFixed(4)).join(" ");
+
+function buildSVGContent(p, forPrint, uid=''){
+  const R=p.R, sw = forPrint? 0.02 : 0.03, fs = 0.18;
+  let s = `<defs>
+    <pattern id="hatch${uid}" patternUnits="userSpaceOnUse" width="0.12" height="0.12" patternTransform="rotate(45)">
+      <rect width="0.12" height="0.12" fill="#f3e3d6"/><line x1="0" y1="0" x2="0" y2="0.12" stroke="#8a4b2a" stroke-width="0.025"/></pattern>
+    <marker id="arr${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#8a4b2a"/></marker></defs>`;
+  // flap bands: the strip of each flap that slides over its landing zone
+  for(let k=0;k<p.n;k++){
+    const a=slitPts(p,k,0), b=slitPts(p,k,-1).reverse();
+    s += `<path d="${d(a.concat(b))} Z" fill="url(#hatch${uid})" stroke="none"/>`;
+  }
+  // landing zones
+  for(let k=0;k<p.n;k++){
+    const a=slitPts(p,k,false), b=slitPts(p,k,true).reverse();
+    s += `<path d="${d(a.concat(b))} Z" fill="#c9dbe1" stroke="none"/>`;
+  }
+  // centre base: petals' inner edges (hatched) lap onto the base's outer ring (blue)
+  const A=0.3, h=p.hub, ring=(r1,r2)=>`M${r2} 0A${r2} ${r2} 0 1 0 ${-r2} 0A${r2} ${r2} 0 1 0 ${r2} 0ZM${r1} 0A${r1} ${r1} 0 1 1 ${-r1} 0A${r1} ${r1} 0 1 1 ${r1} 0Z`;
+  s += `<path d="${ring(h,h+A)}" fill="url(#hatch${uid})" fill-rule="evenodd"/>`;
+  s += `<path d="${ring(h-A,h)}" fill="#c9dbe1" fill-rule="evenodd"/>`;
+  s += `<circle cx="0" cy="0" r="${h-A}" fill="none" stroke="#2f5d6e" stroke-width="${sw}" stroke-dasharray="0.12 0.08"/>`;
+  // outer circle
+  s += `<circle cx="0" cy="0" r="${R}" fill="none" stroke="#2a2622" stroke-width="${sw*1.6}"/>`;
+  // hub
+  s += `<circle cx="0" cy="0" r="${p.hub}" fill="none" stroke="#2a2622" stroke-width="${sw*1.3}"/>`;
+  // slits + dashed
+  for(let k=0;k<p.n;k++){
+    s += `<path d="${d(slitPts(p,k,false))}" fill="none" stroke="#2a2622" stroke-width="${sw*1.3}"/>`;
+    s += `<path d="${d(slitPts(p,k,true))}" fill="none" stroke="#2f5d6e" stroke-width="${sw}" stroke-dasharray="0.12 0.08"/>`;
+    // labels: CUT on the plain side, "score + slip" inside the zone where it is widest
+    const a=slitPts(p,k,false), z=slitPts(p,k,true);
+    const i1=40, q=a[i1], q2=a[i1+3];
+    const tx=q2[0]-q[0], ty=q2[1]-q[1], L=Math.hypot(tx,ty);
+    let nx=-ty/L, ny=tx/L;
+    // flip normal so it points away from the landing zone
+    if(nx*(z[i1][0]-q[0])+ny*(z[i1][1]-q[1])>0){nx=-nx;ny=-ny;}
+    let ang=Math.atan2(ty,tx)*180/Math.PI; if(ang>90)ang-=180; if(ang<-90)ang+=180;
+    const c=[q[0]+nx*0.17,q[1]+ny*0.17];
+    s += `<text x="${c[0]}" y="${c[1]}" font-size="${fs*1.25}" font-weight="bold" font-family="Helvetica,Arial,sans-serif" fill="#2a2622" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang} ${c[0]} ${c[1]})">CUT</text>`;
+    const j=8, zm=[(z[j][0]+a[j][0])/2,(z[j][1]+a[j][1])/2];
+    let ang2=Math.atan2(a[j+3][1]-a[j][1],a[j+3][0]-a[j][0])*180/Math.PI; if(ang2>90)ang2-=180; if(ang2<-90)ang2+=180;
+    s += `<text x="${zm[0]}" y="${zm[1]}" font-size="${fs*0.8}" font-family="Helvetica,Arial,sans-serif" fill="#1f4553" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang2} ${zm[0]} ${zm[1]})">flap ${k+1} lands here</text>`;
+  }
+  // matching red dots: each swirl rim runs from the outer circle (start) to the centre circle (where it attaches)
+  const redDot=(x,y,lab)=>`<circle cx="${x}" cy="${y}" r="0.14" fill="#c0392b" stroke="#fff" stroke-width="0.025"/><text x="${x}" y="${y}" font-size="0.15" font-weight="bold" font-family="Helvetica,Arial,sans-serif" fill="#fff" text-anchor="middle" dominant-baseline="central">${lab}</text>`;
+  for(let k=0;k<p.n;k++){
+    const dir=p.mirror?-1:1, e=slitPts(p,k,0), L="ABCDEF"[k];
+    const oa=Math.atan2(e[0][1],e[0][0])+dir*p.dout, o=[p.R*Math.cos(oa),p.R*Math.sin(oa)];
+    // attach point: on the centre circle, halfway between the other swirls' cut ends (opposite this swirl's own cut end)
+    const qe=e[e.length-1], qa=Math.atan2(qe[1],qe[0])+dir*p.din, q=[p.hub*Math.cos(qa),p.hub*Math.sin(qa)];
+    s += redDot(o[0],o[1],L) + redDot(q[0],q[1],L);
+    const f=1-0.56/p.hub;
+    s += `<text x="${q[0]*f}" y="${q[1]*f}" font-size="${fs*0.6}" font-family="Helvetica,Arial,sans-serif" font-weight="bold" fill="#c0392b" text-anchor="middle" dominant-baseline="middle">${L} attaches here</text>`;
+    const g=1-0.48/p.R;
+    s += `<text x="${o[0]*g}" y="${o[1]*g}" font-size="${fs*0.6}" font-family="Helvetica,Arial,sans-serif" font-weight="bold" fill="#c0392b" text-anchor="middle" dominant-baseline="middle">${L} on rim</text>`;
+  }
+  s += `<g font-family="Helvetica,Arial,sans-serif" text-anchor="middle">
+    <text x="0" y="-0.25" font-size="${fs*1.25}" font-weight="bold" fill="#2a2622">BASE</text>
+    <text x="0" y="0.02" font-size="${fs*0.7}" fill="#2a2622">cut out along the solid circle</text>
+    <text x="0" y="${-(p.hub-0.15)}" font-size="${fs*0.6}" fill="#1f4553" dominant-baseline="middle">petals attach here</text>
+    <text x="0" y="${p.hub-0.15}" font-size="${fs*0.6}" fill="#1f4553" dominant-baseline="middle">score + slip</text></g>`;
+  return s;
+}
+
+function legend(x,y,p,compact){
+  const u=p.units;
+  if(compact) return `<g font-family="Helvetica,Arial,sans-serif" font-size="0.13" fill="#2a2622">
+    <rect x="${x}" y="${y}" width="1" height="1" fill="none" stroke="#2a2622" stroke-width="0.015"/>
+    <text x="${x+0.5}" y="${y+0.45}" text-anchor="middle">1 in</text>
+    <text x="${x+0.5}" y="${y+0.65}" text-anchor="middle" font-size="0.09">check before cutting</text></g>`;
+  return `<g font-family="Helvetica,Arial,sans-serif" font-size="0.13" fill="#2a2622">
+    <rect x="${x}" y="${y}" width="1" height="1" fill="none" stroke="#2a2622" stroke-width="0.015"/>
+    <text x="${x+0.5}" y="${y+0.55}" text-anchor="middle">1 in</text>
+    <text x="${x}" y="${y+1.22}">Check this square measures 1" before cutting.</text>
+    <rect x="${x+3.6}" y="${y}" width="0.3" height="0.18" fill="url(#hatch)"/><text x="${x+4}" y="${y+0.14}">Flap edge: score the UNDERSIDE of this band</text>
+    <rect x="${x+3.6}" y="${y+0.3}" width="0.3" height="0.18" fill="#c9dbe1"/><text x="${x+4}" y="${y+0.44}">Landing zone: score the top</text>
+    <circle cx="${x+3.75}" cy="${y+0.72}" r="0.09" fill="#c0392b"/><text x="${x+4}" y="${y+0.76}">Red A→A, B→B, C→C: outer rim point attaches to the centre</text>
+    <text x="${x}" y="${y+1.42}">Disc ${fmt(p.R*2,u)} · ${p.n} lobes · ${Math.round(p.ov*180/Math.PI)}° overlap · ${Math.round(p.sw*180/Math.PI)}° sweep</text>
+  </g>`;
+}
+
+function stats(p){
+  const f = (2*Math.PI - p.n*p.ov)/(2*Math.PI);
+  const k = 1-p.sh;
+  const span = 2*p.R*f*k;
+  const depth = p.R*Math.sqrt(1-f*f)*k;
+  const slope = Math.acos(f)*180/Math.PI;
+  $("stats").innerHTML =
+    `<div><span>Est. fired width</span><b>${fmt(span,p.units)}</b></div>
+     <div><span>Max cup depth (as a cone)</span><b>${fmt(depth,p.units)}</b></div>
+     <div><span>Wall slope</span><b>${slope.toFixed(0)}°</b></div>
+     <div class="note" style="display:block">Depth is the upper bound. Flattening the floor and lifting the rims makes it shallower. For a flatter dish, drop overlap to 8–10°.</div>`;
+}
+
+function render(){
+  const hmax=Math.max(0.75,+$("dia").value/2-1); $("hub").max=hmax; if(+$("hub").value>hmax) $("hub").value=hmax;
+  const p=params();
+  if(document.activeElement!==$("dia_n")) $("dia_n").value=+(p.R*2).toFixed(2);
+  $("n_o").textContent=p.n;
+  $("ov_o").textContent=$("ov").value+"°";
+  $("sw_o").textContent=$("sw").value+"°";
+  $("hub_o").textContent=fmt(p.hub,p.units);
+  $("dout_o").textContent=$("dout").value+"\u00b0";
+  $("din_o").textContent=$("din").value+"\u00b0";
+  $("sh_o").textContent=$("sh").value+"%";
+  stats(p);
+  const m=0.4, R=p.R;
+  const vb=`${-R-m} ${-R-m} ${2*R+2*m} ${2*R+2*m+1.6}`;
+  const svg=`<svg xmlns="${NS}" viewBox="${vb}" width="${2*R+2*m}in" height="${2*R+2*m+1.6}in">
+    <rect x="${-R-m}" y="${-R-m}" width="${2*R+2*m}" height="${2*R+2*m+1.6}" fill="#fffdf9"/>
+    ${buildSVGContent(p,false)}${legend(-R, R+0.3, p)}</svg>`;
+  $("preview").innerHTML=svg;
+  window._svg=svg;
+  buildTiles(p);
+}
+
+function buildTiles(p){
+  const paper = p.paper==="a4" ? {w:8.27-0.5,h:11.69-0.5} : {w:8,h:10.5};
+  const R=p.R, m=0.15, ovl=0.5;
+  const count=(W,H)=>[Math.max(1,Math.ceil((W-ovl)/(paper.w-ovl))),Math.max(1,Math.ceil((H-ovl)/(paper.h-ovl)))];
+  let W=2*R+2*m, H=2*R+2*m+1.6, x0=-R-m, y0=-R-m;
+  let [nx,ny]=count(W,H), leg=legend(-R, R+0.3, p);
+  const [cx,cy]=count(W,W);
+  if(cx*cy<nx*ny){ nx=cx; ny=cy; H=W; leg=legend(x0+0.1, y0+0.4, p, true); }
+  let html="";
+  const rows="ABCDEFG";
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const tx=x0+i*(paper.w-ovl), ty=y0+j*(paper.h-ovl);
+    const id=rows[j]+(i+1);
+    let marks="";
+    // overlap guides: shade the band that the next tile repeats
+    if(i<nx-1) marks+=`<rect x="${tx+paper.w-ovl}" y="${ty}" width="${ovl}" height="${paper.h}" fill="#000" fill-opacity="0.05"/><line x1="${tx+paper.w-ovl}" y1="${ty}" x2="${tx+paper.w-ovl}" y2="${ty+paper.h}" stroke="#999" stroke-width="0.01" stroke-dasharray="0.1 0.06"/>`;
+    if(j<ny-1) marks+=`<rect x="${tx}" y="${ty+paper.h-ovl}" width="${paper.w}" height="${ovl}" fill="#000" fill-opacity="0.05"/><line x1="${tx}" y1="${ty+paper.h-ovl}" x2="${tx+paper.w}" y2="${ty+paper.h-ovl}" stroke="#999" stroke-width="0.01" stroke-dasharray="0.1 0.06"/>`;
+    if(i>0) marks+=`<line x1="${tx}" y1="${ty}" x2="${tx}" y2="${ty+paper.h}" stroke="#999" stroke-width="0.01"/>`;
+    const info=`${fmt(p.R*2,p.units)} disc, ${p.n} lobes, ${Math.round(p.ov*180/Math.PI)}°/${Math.round(p.sw*180/Math.PI)}° · `;
+    const label=`<text x="${tx+0.15}" y="${ty+0.22}" font-family="Helvetica,Arial,sans-serif" font-size="0.12" fill="#999">${info}sheet ${id} of ${nx*ny}${nx*ny>1?" · tape over grey band":""}</text>`;
+    const uid="t"+id;
+    const content=buildSVGContent(p,true,uid)+leg.replace(/url\(#hatch\)/g,`url(#hatch${uid})`);
+    const ky=ty+paper.h-0.12, kx=tx+0.15;
+    const key=`<g font-family="Helvetica,Arial,sans-serif" font-size="0.12" fill="#2a2622">
+      <rect x="${kx}" y="${ky-0.12}" width="0.25" height="0.14" fill="url(#hatch${uid})"/><text x="${kx+0.32}" y="${ky}">flap: score underside</text>
+      <rect x="${kx+1.75}" y="${ky-0.12}" width="0.25" height="0.14" fill="#c9dbe1"/><text x="${kx+2.07}" y="${ky}">landing zone: score top</text>
+      <circle cx="${kx+3.85}" cy="${ky-0.045}" r="0.07" fill="#c0392b"/><text x="${kx+3.98}" y="${ky}">rim A \u2192 centre A</text></g>`;
+    html+=`<div class="tile"><svg xmlns="${NS}" viewBox="${tx} ${ty} ${paper.w} ${paper.h}" width="${paper.w}in" height="${paper.h}in">${marks}${content}${label}${key}</svg></div>`;
+  }
+  $("tiles").innerHTML=html;
+  $("tilenote").textContent=`Prints on ${nx*ny} ${p.paper==="a4"?"A4":"Letter"} sheet${nx*ny>1?"s":""}. Set scale to 100% / "Actual size".`;
+  document.querySelector("style").textContent=document.querySelector("style").textContent
+    .replace(/@page\{size:[^;]+;/, `@page{size:${p.paper==="a4"?"A4":"letter"};`)
+    .replace(/\.tile\{page-break-after:always;break-after:page;width:[^;]+;height:[^;]+;/, `.tile{page-break-after:always;break-after:page;width:${paper.w}in;height:${paper.h}in;`);
+}
+
+ids.forEach(i=>$(i).addEventListener("input",render));
+$("dia_n").addEventListener("input",()=>{ const v=parseFloat($("dia_n").value); if(v>=4&&v<=20){ $("dia").value=v; render(); } });
+$("dia_n").addEventListener("change",()=>{ let v=parseFloat($("dia_n").value); if(!(v>=4)) v=4; if(v>20) v=20; $("dia").value=v; $("dia_n").value=v; render(); });
+["mirror","units","paper"].forEach(i=>$(i).addEventListener("change",render));
+const say=t=>{$("tilenote").textContent=t;};
+$("print").onclick=()=>{
+  const inFrame = window.self!==window.top;
+  try{ window.print(); }catch(e){}
+  if(inFrame) say("If no print dialog opened, the viewer blocked it. Use the 10\u2033 PDF, or Copy SVG, save it as a .svg file and print at 100%.");
+};
+$("dl").onclick=async()=>{
+  try{ await navigator.clipboard.writeText(window._svg); say("SVG copied. Paste into a .svg file; it's drawn in real inches."); }
+  catch(e){ say("Clipboard was blocked."); }
+};
+render();
+</script>
+</body>
+</html>
