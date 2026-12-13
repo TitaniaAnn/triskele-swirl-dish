@@ -8,11 +8,29 @@ This repo has a printable template generator and a 3D preview of the fired piece
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | Template generator. Set the size and shape, then print a full-scale cutting pattern, tiled across Letter or A4 sheets. |
-| `preview-3d/index.html` | Interactive 3D model of the finished dish (three.js), built from the same geometry. |
-| `templates/` | Ready-to-print PDFs (6" and 8" outer circle). |
+| `public/index.html` | Template generator. Set the size and shape, then print a full-scale cutting pattern, tiled across Letter or A4 sheets. |
+| `public/preview-3d/index.html` | Interactive 3D model of the finished dish (three.js), built from the same geometry. |
+| `public/templates/` | Ready-to-print PDFs (6" and 8" outer circle). |
 
 Both pages are single self-contained HTML files. Open them in a browser; no build step. The 3D preview loads three.js 0.160.0 from jsDelivr.
+
+## Deploying to Cloudflare
+
+The site is a Cloudflare Workers static-assets project: `wrangler.jsonc` points at `public/`, and there's no Worker script or build step. Everything in `public/` is published, nothing outside it is.
+
+From your machine:
+
+```bash
+npm install
+npx wrangler login
+npm run deploy
+```
+
+That publishes to `triskele-swirl-dish.<your-subdomain>.workers.dev`. `npm run dev` serves the same thing locally on port 8787.
+
+Or connect the repo in the Cloudflare dashboard (Workers & Pages → Create → Import a repository). Leave the build command empty and keep the deploy command as `npx wrangler deploy`; every push to the production branch then redeploys.
+
+`public/_headers` sets response headers and `public/404.html` is the not-found page. To use your own domain, add it under the Worker's Settings → Domains & Routes.
 
 ## Template controls
 
